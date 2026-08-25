@@ -34,6 +34,16 @@ export default function PublicPage() {
     };
   }, [slug]);
 
+  // تحديث الـ Meta Tags
+  // ملاحظة: هذا الـ hook يجب أن يبقى قبل أي return مبكر، وإلا تغيّر عدد
+  // الـ hooks بين الـ renders و React يرمي
+  // "Rendered more hooks than during the previous render".
+  useEffect(() => {
+    if (!page) return;
+    const cfg = (page.config ?? {}) as { title?: string; description?: string };
+    updateMetaTags(cfg.title || "صفحة تعريفية", cfg.description || "صفحة تعريفية احترافية");
+  }, [page]);
+
   if (page === undefined) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950">
@@ -55,15 +65,6 @@ export default function PublicPage() {
   }
 
   const Component = template.Component;
-
-  // تحديث الـ Meta Tags
-  useEffect(() => {
-    if (page) {
-      const pageTitle = page.config?.title || "صفحة تعريفية";
-      const pageDesc = page.config?.description || "صفحة تعريفية احترافية";
-      updateMetaTags(pageTitle, pageDesc);
-    }
-  }, [page]);
 
   return <Component config={page.config} />;
 }
